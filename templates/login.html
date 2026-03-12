@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Daxil ol — Tripzo{% endblock %}
+{% block body %}
+<style>
+.auth-wrap{min-height:100vh;display:flex;align-items:stretch;}
+.auth-left{flex:1;background:var(--grad);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px;position:relative;overflow:hidden;}
+.auth-left::before{content:'';position:absolute;top:-80px;right:-80px;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.08);}
+.auth-left::after{content:'';position:absolute;bottom:-60px;left:-40px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.06);}
+.auth-left h2{font-family:'Poppins',sans-serif;font-size:34px;font-weight:900;color:#fff;margin-top:20px;text-align:center;line-height:1.2;}
+.auth-left p{color:rgba(255,255,255,.8);text-align:center;margin-top:12px;font-size:15px;line-height:1.6;}
+.auth-right{width:460px;background:var(--white);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 40px;}
+.auth-form-title{font-family:'Poppins',sans-serif;font-size:26px;font-weight:900;margin-bottom:6px;}
+.auth-form-sub{font-size:14px;color:var(--text2);margin-bottom:32px;}
+.auth-form{width:100%;}
+.auth-divider{text-align:center;font-size:13px;color:var(--text3);margin:20px 0;}
+.demo-box{background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;padding:14px 16px;margin-top:20px;font-size:13px;color:var(--text2);}
+.demo-box strong{color:var(--text);display:block;margin-bottom:6px;}
+.demo-row{display:flex;justify-content:space-between;margin-top:4px;}
+@media(max-width:768px){.auth-left{display:none;}.auth-right{width:100%;padding:40px 24px;}}
+</style>
+<div class="auth-wrap">
+  <div class="auth-left">
+    <img src="/static/img/logo.png" style="height:100px;filter:drop-shadow(0 8px 24px rgba(0,0,0,.2));">
+    <h2>Xoş gəldiniz!</h2>
+    <p>Azərbaycanı tələbə yoldaşlarınızla birlikdə kəşf etmək üçün daxil olun.</p>
+    <div style="display:flex;flex-direction:column;gap:14px;margin-top:40px;width:100%;max-width:280px;">
+      <div style="background:rgba(255,255,255,.15);border-radius:14px;padding:16px;display:flex;gap:12px;align-items:center;">
+        <span style="font-size:28px;">🏔️</span>
+        <div><div style="font-weight:800;color:#fff;font-size:14px;">Şəki Xan Sarayı</div><div style="color:rgba(255,255,255,.7);font-size:12px;">12 nəfər · 95 AZN</div></div>
+      </div>
+      <div style="background:rgba(255,255,255,.15);border-radius:14px;padding:16px;display:flex;gap:12px;align-items:center;">
+        <span style="font-size:28px;">🌿</span>
+        <div><div style="font-weight:800;color:#fff;font-size:14px;">Lənkəran Hirkan</div><div style="color:rgba(255,255,255,.7);font-size:12px;">15 nəfər · 110 AZN</div></div>
+      </div>
+      <div style="background:rgba(255,255,255,.15);border-radius:14px;padding:16px;display:flex;gap:12px;align-items:center;">
+        <span style="font-size:28px;">🌄</span>
+        <div><div style="font-weight:800;color:#fff;font-size:14px;">Şuşa Turu</div><div style="color:rgba(255,255,255,.7);font-size:12px;">10 nəfər · 120 AZN</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="auth-right">
+    <a href="/" style="display:flex;align-items:center;gap:8px;margin-bottom:32px;align-self:flex-start;">
+      <span style="font-size:20px;">←</span>
+      <span style="font-size:14px;color:var(--text2);font-weight:700;">Ana səhifəyə qayıt</span>
+    </a>
+    <div class="auth-form-title">Daxil ol</div>
+    <p class="auth-form-sub">Hesabınıza daxil olun</p>
+    <form class="auth-form" method="POST" action="/login">
+      <div class="form-group">
+        <label>Email ünvanı</label>
+        <input type="email" name="email" placeholder="student@bdu.edu.az" required>
+      </div>
+      <div class="form-group">
+        <label>Şifrə</label>
+        <input type="password" name="password" placeholder="Şifrənizi daxil edin" required>
+      </div>
+      <button type="submit" class="btn btn-grad btn-full" style="margin-top:8px;padding:14px;">Daxil ol →</button>
+    </form>
+    <div class="auth-divider">Hesabınız yoxdur?</div>
+    <a href="/register" class="btn btn-outline btn-full">🎓 Tələbə qeydiyyatı</a>
+  </div>
+</div>
+{% endblock %}

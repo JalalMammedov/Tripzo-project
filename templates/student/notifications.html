@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% from 'student/_sidebar.html' import sidebar %}
+{% block title %}Bildirişlər — Tripzo{% endblock %}
+{% block body %}
+<div class="dash-layout">
+  {{ sidebar(user, active, unread) }}
+  <div class="main-content">
+    <div class="topbar">
+      <div><h1>Bildirişlər 🔔</h1><p>Hesabınıza aid yeniliklər</p></div>
+    </div>
+    {% if notifs %}
+    <div style="max-width:640px;display:flex;flex-direction:column;gap:10px;">
+      {% for n in notifs %}
+      <div class="notif-item {% if not n.is_read %}unread{% endif %}">
+        <div class="notif-icon">{{ n.icon }}</div>
+        <div style="flex:1;">
+          <div class="notif-text">{{ n.message }}</div>
+          <div class="notif-time">{{ n.created_at.strftime('%d.%m.%Y %H:%M') }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">
+      <div class="empty-icon">🔔</div>
+      <h3>Heç bir bildiriş yoxdur</h3>
+      <p>Yeni bildirişlər burada görünəcək</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

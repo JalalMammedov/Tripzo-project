@@ -1,0 +1,39 @@
+{% macro admin_sidebar(user, active, pending_count) %}
+<div class="sidebar">
+  <a href="/" class="sidebar-logo">
+    <img src="/static/img/logo.png" style="height:36px;">
+    <div style="display:flex;flex-direction:column;line-height:1;">
+      <span style="font-size:13px;font-weight:900;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Tripzo</span>
+      <span style="font-size:9px;font-weight:800;color:var(--red);letter-spacing:1px;">ADMIN PANEL</span>
+    </div>
+  </a>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Ümumi Baxış</div>
+    <a href="/admin" class="nav-item {% if active=='overview' %}active{% endif %}">
+      <span class="nav-icon">📊</span> İcmal
+    </a>
+    <div class="nav-section" style="margin-top:8px;">Tələbə İdarəetməsi</div>
+    <a href="/admin/pending" class="nav-item {% if active=='pending' %}active{% endif %}">
+      <span class="nav-icon">⏳</span> Gözləyənlər
+      {% if pending_count > 0 %}<span class="nav-badge">{{ pending_count }}</span>{% endif %}
+    </a>
+    <a href="/admin/students" class="nav-item {% if active=='students' %}active{% endif %}">
+      <span class="nav-icon">👥</span> Bütün Tələbələr
+    </a>
+    <div class="nav-section" style="margin-top:8px;">Səfər İdarəetməsi</div>
+    <a href="/admin/trips" class="nav-item {% if active=='trips' %}active{% endif %}">
+      <span class="nav-icon">🗺️</span> Bütün Səfərlər
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-info-pill">
+      <div class="avatar avatar-sm" style="background:var(--red);">A</div>
+      <div>
+        <div class="name">Admin</div>
+        <div class="role">Sistem İdarəçisi</div>
+      </div>
+    </div>
+    <a href="/logout" class="btn btn-outline btn-sm btn-full" style="margin-top:10px;">🚪 Çıxış</a>
+  </div>
+</div>
+{% endmacro %}

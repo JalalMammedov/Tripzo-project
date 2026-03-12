@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% from 'student/_sidebar.html' import sidebar %}
+{% block title %}Yeni Səfər — Tripzo{% endblock %}
+{% block body %}
+<div class="dash-layout">
+  {{ sidebar(user, active, unread) }}
+  <div class="main-content">
+    <a href="/dashboard/my-trips" class="back-link">← Geri</a>
+    <div class="topbar">
+      <div>
+        <h1>Yeni Səfər Yarat ✈️</h1>
+        <p>Şəhər seçin, başqa tələbələr qoşulsun</p>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 380px;gap:24px;align-items:start;">
+      <div class="card card-body">
+        <form method="POST" action="/trip/create">
+          <div class="form-group">
+            <label>Hədəf Şəhər *</label>
+            <select name="city" required id="citySelect" onchange="updateEmoji()">
+              <option value="">Şəhər seçin</option>
+              {% for city in cities %}
+              <option value="{{ city }}">{{ city_emoji.get(city,'📍') }} {{ city }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Başlama Tarixi *</label>
+              <input type="date" name="date_from" required id="dateFrom" min="{{ '' }}">
+            </div>
+            <div class="form-group">
+              <label>Qayıdış Tarixi *</label>
+              <input type="date" name="date_to" required id="dateTo">
+            </div>
+            <div class="form-group">
+              <label>Maks. İştirakçı Sayı</label>
+              <input type="number" name="max_people" placeholder="Məsələn: 15" min="2" max="50" value="15">
+            </div>
+            <div class="form-group">
+              <label>Təxmini Xərc (AZN / nəfər)</label>
+              <input type="number" name="cost" placeholder="Məsələn: 80" min="0" value="0">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Səfər Təsviri *</label>
+            <textarea name="description" rows="4" placeholder="Səfər zamanı nə edəcəksiniz? Hansı yerləri ziyarət edəcəksiniz? Planı paylaşın..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-grad btn-full" style="padding:14px;">
+            🗺️ Səfəri Yarat
+          </button>
+        </form>
+      </div>
+      <!-- PREVIEW -->
+      <div>
+        <div class="card card-body" style="text-align:center;margin-bottom:16px;">
+          <div id="previewEmoji" style="font-size:80px;margin-bottom:12px;">📍</div>
+          <div style="font-family:'Poppins',sans-serif;font-size:20px;font-weight:800;" id="previewCity">Şəhər seçin</div>
+          <div style="font-size:13px;color:var(--text2);margin-top:8px;">Səfərinizi yaradıb bütün tələbələrin görməsinə imkan verin</div>
+        </div>
+        <div class="grad-card">
+          <div style="position:relative;z-index:1;">
+            <div style="font-size:20px;font-weight:900;color:#fff;margin-bottom:10px;">💡 Məsləhətlər</div>
+            <ul style="color:rgba(255,255,255,.85);font-size:13px;line-height:2;list-style:none;padding:0;">
+              <li>✅ Aydın təsvir yazın ki, tələbələr maraqlanıb qoşulsun</li>
+              <li>✅ Xərci düzgün hesablayın (nəqliyyat + yemək + giriş)</li>
+              <li>✅ İştirakçı sayını real tutun</li>
+              <li>✅ Tarixləri əvvəlcədən planlaşdırın</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const EMOJIS = {{ city_emoji | tojson }};
+function updateEmoji(){
+  const city = document.getElementById('citySelect').value;
+  document.getElementById('previewEmoji').textContent = EMOJIS[city]||'📍';
+  document.getElementById('previewCity').textContent = city||'Şəhər seçin';
+}
+// Set min date to today
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('dateFrom').min = today;
+document.getElementById('dateTo').min = today;
+document.getElementById('dateFrom').addEventListener('change', function(){
+  document.getElementById('dateTo').min = this.value;
+});
+</script>
+{% endblock %}

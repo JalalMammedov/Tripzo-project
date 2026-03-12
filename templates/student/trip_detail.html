@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% from 'student/_sidebar.html' import sidebar %}
+{% block title %}{{ trip.city }} Səfəri — Tripzo{% endblock %}
+{% block body %}
+<div class="dash-layout">
+  {{ sidebar(user, active, unread) }}
+  <div class="main-content">
+    <a href="/dashboard/explore" class="back-link">← Bütün Səfərlərə Qayıt</a>
+
+    <div class="detail-hero">
+      <div class="detail-emoji">{{ city_emoji.get(trip.city,'📍') }}</div>
+      <div class="detail-info" style="flex:1;">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <h1>{{ trip.city }}</h1>
+          {% if is_full %}<span class="badge badge-full">Dolu</span>
+          {% elif is_org %}<span class="badge badge-blue">Sizin Səfər</span>
+          {% elif is_joined %}<span class="badge badge-approved">Qoşulmuşsunuz</span>
+          {% else %}<span class="badge badge-open">Açıqdır</span>{% endif %}
+        </div>
+        <div class="detail-chips">
+          <div class="detail-chip">📅 {{ trip.date_from }} → {{ trip.date_to }}</div>
+          <div class="detail-chip">💰 {{ trip.cost }} AZN</div>
+          <div class="detail-chip">👥 {{ trip.participants|length }}/{{ trip.max_people }} iştirakçı</div>
+          <div class="detail-chip">🎓 {{ trip.organizer.first_name }} {{ trip.organizer.last_name }}</div>
+        </div>
+        <p style="font-size:15px;color:var(--text2);line-height:1.7;margin-bottom:20px;">{{ trip.description }}</p>
+        <!-- PROGRESS -->
+        <div style="max-width:320px;margin-bottom:20px;">
+          {% set pct = ((trip.participants|length / trip.max_people) * 100)|int %}
+          <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text2);margin-bottom:6px;">
+            <span>Doluluk</span><span>{{ pct }}%</span>
+          </div>
+          <div class="progress" style="height:8px;"><div class="progress-bar" style="width:{{ pct }}%"></div></div>
+        </div>
+        <!-- ACTIONS -->
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          {% if is_org %}
+            <form method="POST" action="/trip/{{ trip.id }}/delete" onsubmit="return confirm('Bu səfəri silmək istəyirsiniz?')">
+              <button class="btn btn-danger" type="submit">🗑️ Səfəri Sil</button>
+            </form>
+          {% elif is_joined %}
+            <form method="POST" action="/trip/{{ trip.id }}/leave">
+              <button class="btn btn-danger" type="submit">Səfərdən Ayrıl</button>
+            </form>
+          {% elif is_full %}
+            <button class="btn btn-outline" disabled style="opacity:.5">Yer yoxdur</button>
+          {% else %}
+            <form method="POST" action="/trip/{{ trip.id }}/join">
+              <button class="btn btn-grad btn-lg" type="submit">✈️ Bu Səfərə Qoşul!</button>
+            </form>
+          {% endif %}
+          <a href="/dashboard/explore" class="btn btn-outline">← Geri</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- PARTICIPANTS -->
+    <div class="card">
+      <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div style="font-family:'Poppins',sans-serif;font-size:18px;font-weight:800;">İştirakçılar</div>
+          <div style="font-size:13px;color:var(--text2);margin-top:2px;">Bu səfərə qoşulmuş tələbələr</div>
+        </div>
+        <div class="badge badge-blue">{{ trip.participants|length }} nəfər</div>
+      </div>
+      <div class="card-body">
+        {% if trip.participants %}
+          {% for p in trip.participants %}
+          {% set s = p.user %}
+          <div class="participant-row">
+            <div class="participant-left">
+              <div class="avatar">{{ s.first_name[0] if s else '?' }}{{ s.last_name[0] if s else '' }}</div>
+              <div>
+                <div class="participant-name">
+                  {{ s.first_name }} {{ s.last_name }}
+                  {% if p.user_id == trip.organizer_id %}
+                  <span class="badge badge-purple" style="margin-left:8px;font-size:10px;">Təşkilatçı</span>
+                  {% endif %}
+                </div>
+                <div class="participant-meta">{{ s.university.split('(')[0].strip() }} · {{ s.course }}</div>
+              </div>
+            </div>
+            <div style="font-size:12px;color:var(--text3);">{{ p.joined_at.strftime('%d.%m.%Y') if p.joined_at else '' }}</div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty" style="padding:32px;">
+            <div class="empty-icon">👥</div>
+            <h3>Hələ heç kim qoşulmayıb</h3>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

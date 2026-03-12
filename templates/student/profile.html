@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% from 'student/_sidebar.html' import sidebar %}
+{% block title %}Profilim — Tripzo{% endblock %}
+{% block body %}
+<div class="dash-layout">
+  {{ sidebar(user, active, unread) }}
+  <div class="main-content">
+    <div class="topbar">
+      <div><h1>Profilim 👤</h1><p>Şəxsi məlumatlarınız</p></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;">
+      <!-- MAIN PROFILE CARD -->
+      <div class="card" style="grid-column:1/-1;">
+        <div style="background:var(--grad);padding:28px 28px 60px;position:relative;">
+          <div style="position:absolute;bottom:-40px;left:28px;">
+            <div class="avatar avatar-lg" style="border:4px solid var(--white);font-size:28px;box-shadow:0 4px 20px rgba(0,0,0,.15);">
+              {{ user.first_name[0] }}{{ user.last_name[0] }}
+            </div>
+          </div>
+        </div>
+        <div class="card-body" style="padding-top:52px;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+            <div>
+              <div style="font-family:'Poppins',sans-serif;font-size:24px;font-weight:900;">{{ user.first_name }} {{ user.last_name }}</div>
+              <div style="color:var(--text2);font-size:14px;margin-top:4px;">{{ user.university }}</div>
+              <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+                <span class="badge badge-approved">✅ Yoxlanılmış Tələbə</span>
+                <span class="badge badge-blue">{{ user.course }}</span>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-family:'Poppins',sans-serif;font-size:28px;font-weight:900;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">{{ total_trips }}</div>
+              <div style="font-size:13px;color:var(--text2);">Ümumi Səfər</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INFO CARD -->
+      <div class="card card-body">
+        <div style="font-family:'Poppins',sans-serif;font-size:16px;font-weight:800;margin-bottom:20px;">📋 Şəxsi Məlumatlar</div>
+        <div style="display:grid;gap:16px;">
+          {% for label, value, icon in [
+            ('Ad Soyad', user.first_name~' '~user.last_name, '👤'),
+            ('Email', user.email, '📧'),
+            ('Telefon', user.phone, '📱'),
+            ('Doğum tarixi', user.dob, '🎂'),
+            ('Qeydiyyat tarixi', user.created_at.strftime('%d.%m.%Y'), '📅'),
+          ] %}
+          <div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--surface2);border-radius:10px;border:1px solid var(--border);">
+            <div style="font-size:20px;width:32px;text-align:center;">{{ icon }}</div>
+            <div>
+              <div style="font-size:11px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;">{{ label }}</div>
+              <div style="font-size:14px;font-weight:600;margin-top:2px;">{{ value }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- UNIVERSITY CARD -->
+      <div class="card card-body">
+        <div style="font-family:'Poppins',sans-serif;font-size:16px;font-weight:800;margin-bottom:20px;">🎓 Təhsil Məlumatları</div>
+        <div style="display:grid;gap:16px;">
+          {% for label, value, icon in [
+            ('Universitet', user.university, '🏛️'),
+            ('Kurs', user.course, '📚'),
+            ('Tələbə Kartı', user.card_file or '—', '🪪'),
+          ] %}
+          <div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--surface2);border-radius:10px;border:1px solid var(--border);">
+            <div style="font-size:20px;width:32px;text-align:center;">{{ icon }}</div>
+            <div>
+              <div style="font-size:11px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;">{{ label }}</div>
+              <div style="font-size:14px;font-weight:600;margin-top:2px;">{{ value }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- STATS -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:20px;">
+          <div style="text-align:center;padding:16px;background:linear-gradient(135deg,rgba(26,111,212,.08),rgba(124,58,237,.06));border-radius:12px;border:1px solid rgba(46,138,245,.15);">
+            <div style="font-family:'Poppins',sans-serif;font-size:24px;font-weight:900;background:var(--grad2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">{{ user.trips_created|length }}</div>
+            <div style="font-size:11px;color:var(--text2);font-weight:700;">Yaratdım</div>
+          </div>
+          <div style="text-align:center;padding:16px;background:linear-gradient(135deg,rgba(249,115,22,.08),rgba(251,191,36,.06));border-radius:12px;border:1px solid rgba(249,115,22,.15);">
+            <div style="font-family:'Poppins',sans-serif;font-size:24px;font-weight:900;color:var(--orange);">{{ user.participations|length }}</div>
+            <div style="font-size:11px;color:var(--text2);font-weight:700;">Qoşuldum</div>
+          </div>
+          <div style="text-align:center;padding:16px;background:linear-gradient(135deg,rgba(16,185,129,.08),rgba(52,211,153,.06));border-radius:12px;border:1px solid rgba(16,185,129,.15);">
+            <div style="font-family:'Poppins',sans-serif;font-size:24px;font-weight:900;color:#16a34a;">{{ total_trips }}</div>
+            <div style="font-size:11px;color:var(--text2);font-weight:700;">Cəmi</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

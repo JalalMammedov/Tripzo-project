@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% from 'admin/_sidebar.html' import admin_sidebar %}
+{% block title %}Bütün Tələbələr — Tripzo Admin{% endblock %}
+{% block body %}
+<div class="dash-layout">
+  {{ admin_sidebar(user, active, pending_count) }}
+  <div class="main-content">
+    <div class="topbar">
+      <div><h1>Bütün Tələbələr 👥</h1><p>Platforma tələbə siyahısı</p></div>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="filters" style="margin-bottom:20px;">
+      <a href="/admin/students" class="filter-btn {% if not selected_status %}active{% endif %}">Hamısı ({{ students|length }})</a>
+      <a href="/admin/students?status=approved" class="filter-btn {% if selected_status=='approved' %}active{% endif %}">✅ Təsdiqlənmiş</a>
+      <a href="/admin/students?status=pending" class="filter-btn {% if selected_status=='pending' %}active{% endif %}">⏳ Gözləyən</a>
+      <a href="/admin/students?status=rejected" class="filter-btn {% if selected_status=='rejected' %}active{% endif %}">❌ Rədd edilmiş</a>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tələbə</th>
+              <th>Universitet</th>
+              <th>Kurs</th>
+              <th>Telefon</th>
+              <th>Status</th>
+              <th>Qeydiyyat</th>
+              <th>Əməliyyatlar</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in students %}
+            <tr>
+              <td>
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div class="avatar avatar-sm">{{ s.first_name[0] }}{{ s.last_name[0] }}</div>
+                  <div>
+                    <div style="font-weight:700;">{{ s.first_name }} {{ s.last_name }}</div>
+                    <div style="font-size:12px;color:var(--text2);">{{ s.email }}</div>
+                  </div>
+                </div>
+              </td>
+              <td style="font-size:13px;max-width:200px;">{{ s.university.split('(')[0].strip() }}</td>
+              <td style="font-size:13px;">{{ s.course }}</td>
+              <td style="font-size:13px;font-family:monospace;">{{ s.phone }}</td>
+              <td>
+                <span class="badge badge-{{ s.status }}">
+                  {% if s.status=='approved' %}✅ Təsdiqlənmiş
+                  {% elif s.status=='pending' %}⏳ Gözləyir
+                  {% else %}❌ Rədd edilmiş{% endif %}
+                </span>
+              </td>
+              <td style="font-size:13px;color:var(--text2);">{{ s.created_at.strftime('%d.%m.%Y') }}</td>
+              <td>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <a href="/admin/student/{{ s.id }}" class="btn btn-outline btn-sm">Bax</a>
+                  {% if s.status != 'approved' %}
+                  <form method="POST" action="/admin/approve/{{ s.id }}" style="display:inline">
+                    <button class="btn btn-success btn-sm" type="submit">✅</button>
+                  </form>
+                  {% endif %}
+                  {% if s.status != 'rejected' %}
+                  <form method="POST" action="/admin/reject/{{ s.id }}" style="display:inline" onsubmit="return confirm('Rədd edilsin?')">
+                    <button class="btn btn-danger btn-sm" type="submit">❌</button>
+                  </form>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+            {% if not students %}
+            <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text2);">Tələbə tapılmadı</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

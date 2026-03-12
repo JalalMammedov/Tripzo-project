@@ -1,0 +1,41 @@
+{% macro sidebar(user, active, unread) %}
+<div class="sidebar">
+  <a href="/" class="sidebar-logo">
+    <img src="/static/img/logo.png" style="height:36px;">
+  </a>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Kəşfet</div>
+    <a href="/dashboard" class="nav-item {% if active=='discover' %}active{% endif %}">
+      <span class="nav-icon">🏠</span> Əsas Səhifə
+    </a>
+    <a href="/dashboard/explore" class="nav-item {% if active=='explore' %}active{% endif %}">
+      <span class="nav-icon">🗺️</span> Səfərləri Kəşf Et
+    </a>
+    <div class="nav-section" style="margin-top:8px;">Mənim</div>
+    <a href="/dashboard/my-trips" class="nav-item {% if active=='mytrips' %}active{% endif %}">
+      <span class="nav-icon">🎒</span> Səfərlərim
+    </a>
+    <a href="/trip/create" class="nav-item {% if active=='create' %}active{% endif %}">
+      <span class="nav-icon">➕</span> Yeni Səfər Yarat
+    </a>
+    <div class="nav-section" style="margin-top:8px;">Hesab</div>
+    <a href="/dashboard/profile" class="nav-item {% if active=='profile' %}active{% endif %}">
+      <span class="nav-icon">👤</span> Profilim
+    </a>
+    <a href="/dashboard/notifications" class="nav-item {% if active=='notifications' %}active{% endif %}">
+      <span class="nav-icon">🔔</span> Bildirişlər
+      {% if unread > 0 %}<span class="nav-badge">{{ unread }}</span>{% endif %}
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-info-pill">
+      <div class="avatar avatar-sm">{{ user.first_name[0] }}{{ user.last_name[0] }}</div>
+      <div style="min-width:0;">
+        <div class="name">{{ user.first_name }} {{ user.last_name }}</div>
+        <div class="role">Tələbə · {{ user.university.split('(')[0].strip()[:18] }}...</div>
+      </div>
+    </div>
+    <a href="/logout" class="btn btn-outline btn-sm btn-full" style="margin-top:10px;">🚪 Çıxış</a>
+  </div>
+</div>
+{% endmacro %}

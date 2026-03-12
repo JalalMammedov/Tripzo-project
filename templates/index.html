@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% block title %}Tripzo — Tələbə Səyahət Platforması{% endblock %}
+{% block body %}
+<style>
+.landing-nav{display:flex;align-items:center;justify-content:space-between;padding:18px 48px;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-bottom:1.5px solid var(--border);position:sticky;top:0;z-index:100;}
+.hero-section{padding:80px 48px;display:flex;flex-direction:column;align-items:center;text-align:center;background:radial-gradient(ellipse 80% 50% at 50% 0%, rgba(46,138,245,.10) 0%, transparent 70%);}
+.hero-tag{background:linear-gradient(135deg,rgba(26,111,212,.1),rgba(124,58,237,.1));border:1.5px solid rgba(46,138,245,.3);color:var(--blue);border-radius:20px;padding:6px 18px;font-size:13px;font-weight:800;margin-bottom:28px;display:inline-block;}
+.hero-title{font-family:'Poppins',sans-serif;font-size:clamp(40px,7vw,78px);font-weight:900;line-height:1.05;margin-bottom:22px;}
+.hero-desc{font-size:17px;color:var(--text2);max-width:560px;line-height:1.7;margin-bottom:40px;}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-bottom:60px;}
+.cities-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:60px;}
+.city-pill{background:var(--white);border:1.5px solid var(--border);border-radius:20px;padding:9px 18px;font-size:14px;font-weight:700;color:var(--text2);display:flex;align-items:center;gap:7px;box-shadow:var(--shadow);}
+.stats-bar{display:flex;justify-content:center;gap:60px;padding:36px 48px;background:var(--white);border-top:1.5px solid var(--border);}
+.sbar-stat .num{font-family:'Poppins',sans-serif;font-size:36px;font-weight:900;}
+.sbar-stat .lbl{font-size:12px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:1px;}
+.features-section{padding:70px 48px;background:var(--surface2);}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px;max-width:1100px;margin:0 auto;}
+.feature-card{background:var(--white);border:1.5px solid var(--border);border-radius:18px;padding:24px;box-shadow:var(--shadow);}
+.feature-card .icon{font-size:36px;margin-bottom:14px;}
+.feature-card h3{font-family:'Poppins',sans-serif;font-size:17px;font-weight:800;margin-bottom:8px;}
+.feature-card p{font-size:14px;color:var(--text2);line-height:1.6;}
+.trips-preview{padding:70px 48px;}
+.trips-preview h2{font-family:'Poppins',sans-serif;font-size:28px;font-weight:900;text-align:center;margin-bottom:8px;}
+.trips-preview .sub{text-align:center;color:var(--text2);margin-bottom:36px;}
+.cta-section{padding:70px 48px;text-align:center;background:var(--white);border-top:1.5px solid var(--border);}
+.cta-section h2{font-family:'Poppins',sans-serif;font-size:32px;font-weight:900;margin-bottom:12px;}
+.cta-section p{color:var(--text2);font-size:16px;margin-bottom:32px;}
+.footer{padding:28px 48px;background:var(--text);color:rgba(255,255,255,.6);display:flex;justify-content:space-between;align-items:center;font-size:13px;}
+.footer .logo-txt{font-family:'Poppins',sans-serif;font-size:18px;font-weight:900;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+@media(max-width:640px){.landing-nav{padding:14px 20px;}.hero-section{padding:50px 20px;}.stats-bar{gap:24px;flex-wrap:wrap;}.features-section,.trips-preview,.cta-section{padding:50px 20px;}.footer{flex-direction:column;gap:12px;text-align:center;padding:24px 20px;}}
+</style>
+
+<!-- NAV -->
+<nav class="landing-nav">
+  <a href="/" style="display:flex;align-items:center;gap:10px;">
+    <img src="/static/img/logo.png" style="height:44px;">
+  </a>
+  <div style="display:flex;gap:10px;">
+    <a href="/login" class="btn btn-outline">Daxil ol</a>
+    <a href="/register" class="btn btn-grad">Qeydiyyat</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero-section">
+  <div class="hero-tag">🇦🇿 Azərbaycan Tələbə Səyahət Platforması</div>
+  <h1 class="hero-title">Azərbaycanı birlikdə<br><span class="grad-text">kəşf edin</span></h1>
+  <p class="hero-desc">Ölkənin hər yerindən tələbələrlə birlikdə səyahət edin. Şəhər seçin, grup yaradın, yeni dostlar tapın.</p>
+  <div class="hero-btns">
+    <a href="/register" class="btn btn-grad btn-lg">🎒 Tələbə kimi qoşul</a>
+    <a href="/login" class="btn btn-white btn-lg">Daxil ol →</a>
+  </div>
+  <div class="cities-row">
+    {% for city, emoji in [('Bakı','🏙️'),('Şəki','🏔️'),('Quba','⛰️'),('Lənkəran','🌿'),('Gəncə','🏛️'),('Şuşa','🌄'),('Naxçıvan','🌊'),('İsmayıllı','🏞️')] %}
+    <div class="city-pill">{{ emoji }} {{ city }}</div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="sbar-stat" style="text-align:center;">
+    <div class="num grad-text">{{ approved_count }}</div>
+    <div class="lbl">Tələbə</div>
+  </div>
+  <div class="sbar-stat" style="text-align:center;">
+    <div class="num grad-text">{{ trip_count }}</div>
+    <div class="lbl">Aktiv Səfər</div>
+  </div>
+  <div class="sbar-stat" style="text-align:center;">
+    <div class="num grad-text">14</div>
+    <div class="lbl">Şəhər</div>
+  </div>
+  <div class="sbar-stat" style="text-align:center;">
+    <div class="num grad-text">12</div>
+    <div class="lbl">Universitet</div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features-section">
+  <h2 style="font-family:'Poppins',sans-serif;font-size:28px;font-weight:900;text-align:center;margin-bottom:8px;">Niyə <span class="grad-text">Tripzo</span>?</h2>
+  <p style="text-align:center;color:var(--text2);margin-bottom:36px;">Tələbələr üçün, tələbələr tərəfindən hazırlanmış</p>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="icon">🔐</div>
+      <h3>Yoxlanılmış Tələbələr</h3>
+      <p>Hər tələbə admin tərəfindən tələbə kartı ilə yoxlanılır. Təhlükəsiz mühit.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🗺️</div>
+      <h3>Asan Səfər Planı</h3>
+      <p>Şəhər seç, tarix və büdcə əlavə et. Digər tələbələr sənin səfərinə qoşulsun.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">👥</div>
+      <h3>Sosiallaşma</h3>
+      <p>Müxtəlif universitetlərdən tələbələrlə tanış ol, dostluq et, şəbəkə qur.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">💰</div>
+      <h3>Büdcə Paylaşımı</h3>
+      <p>Xərcləri birgə bölüşdürərək daha ucuz və maraqlı səyahətlər et.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🔔</div>
+      <h3>Anlıq Bildirişlər</h3>
+      <p>Kimsə səfərinə qoşulduqda və ya hesab statusun dəyişdikdə xəbər alırsın.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🏛️</div>
+      <h3>12+ Universitet</h3>
+      <p>BDU, UNEC, AzTU, ADA, Xəzər və digər universitetlərin tələbələri platformadadır.</p>
+    </div>
+  </div>
+</section>
+
+<!-- RECENT TRIPS -->
+{% if recent_trips %}
+<section class="trips-preview">
+  <h2>Gəlin bu səfərlərə qoşulun</h2>
+  <p class="sub">Yaxın günlərdə başlayan aktiv səfərlər</p>
+  <div class="trips-grid" style="max-width:1000px;margin:0 auto;">
+    {% for trip in recent_trips %}
+    {% set emoji = city_emoji.get(trip.city, '📍') %}
+    <div class="trip-card">
+      <div class="trip-card-top" style="background:linear-gradient(135deg,rgba(26,111,212,.08),rgba(124,58,237,.08))">
+        {{ emoji }}
+        <div class="date-badge">{{ trip.date_from }}</div>
+      </div>
+      <div class="trip-card-body">
+        <div class="trip-card-city">{{ trip.city }}</div>
+        <div class="trip-card-meta">
+          <div class="trip-meta-chip">📅 {{ trip.date_from }} → {{ trip.date_to }}</div>
+          <div class="trip-meta-chip">💰 {{ trip.cost }} AZN</div>
+          <div class="trip-meta-chip">👥 {{ trip.participants|length }}/{{ trip.max_people }}</div>
+        </div>
+        <div class="trip-card-desc">{{ trip.description }}</div>
+      </div>
+      <div class="trip-card-footer">
+        <div style="font-size:12px;color:var(--text2);">{{ trip.organizer.first_name }} {{ trip.organizer.last_name }} tərəfindən</div>
+        <a href="/login" class="btn btn-blue btn-sm">Qoşul</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2>Hazırsınızmı?</h2>
+  <p>Azərbaycanı kəşf etmək üçün indi qoşulun</p>
+  <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
+    <a href="/register" class="btn btn-grad btn-lg">🎓 Tələbə qeydiyyatı</a>
+    <a href="/login" class="btn btn-outline btn-lg">Daxil ol</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="logo-txt">Tripzo</div>
+  <div>© 2025 Tripzo — Azərbaycan Tələbə Səyahət Platforması</div>
+  <div style="display:flex;gap:16px;align-items:center;">
+    <span>🇦🇿 Made for Azerbaijan Students</span>
+  </div>
+</footer>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% from 'student/_sidebar.html' import sidebar %}
+{% block title %}Səfərlərim — Tripzo{% endblock %}
+{% block body %}
+<div class="dash-layout">
+  {{ sidebar(user, active, unread) }}
+  <div class="main-content">
+    <div class="topbar">
+      <div>
+        <h1>Səfərlərim 🎒</h1>
+        <p>Yaratdığınız və qoşulduğunuz səfərlər</p>
+      </div>
+      <a href="/trip/create" class="btn btn-grad">➕ Yeni Səfər</a>
+    </div>
+
+    <!-- ORGANIZED -->
+    <div style="margin-bottom:32px;">
+      <div class="section-title">Yaratdığım Səfərlər
+        <span class="badge badge-blue" style="margin-left:10px;font-size:14px;">{{ organized|length }}</span>
+      </div>
+      <p class="section-sub">Siz təşkil etdiyiniz səfərlər</p>
+      {% if organized %}
+      <div class="trips-grid">
+        {% for trip in organized %}
+        {% set emoji = city_emoji.get(trip.city,'📍') %}
+        {% set pct = ((trip.participants|length / trip.max_people)*100)|int %}
+        <div class="trip-card">
+          <div class="trip-card-top" style="background:linear-gradient(135deg,rgba(26,111,212,.09),rgba(124,58,237,.07));">
+            {{ emoji }}
+            <div class="date-badge">{{ trip.date_from }}</div>
+          </div>
+          <div class="trip-card-body">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div class="trip-card-city">{{ trip.city }}</div>
+              <span class="badge badge-blue">Sizin</span>
+            </div>
+            <div class="trip-card-meta">
+              <div class="trip-meta-chip">📅 {{ trip.date_from }} → {{ trip.date_to }}</div>
+              <div class="trip-meta-chip">💰 {{ trip.cost }} AZN</div>
+            </div>
+            <div class="trip-card-desc">{{ trip.description }}</div>
+            <div style="margin-top:10px;">
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:4px;">
+                <span>👥 {{ trip.participants|length }}/{{ trip.max_people }}</span>
+                <span>{{ pct }}%</span>
+              </div>
+              <div class="progress"><div class="progress-bar" style="width:{{ pct }}%"></div></div>
+            </div>
+          </div>
+          <div class="trip-card-footer">
+            <a href="/trip/{{ trip.id }}" class="btn btn-blue btn-sm">Bax / İdarə et</a>
+            <form method="POST" action="/trip/{{ trip.id }}/delete" onsubmit="return confirm('Silinsin?')">
+              <button class="btn btn-danger btn-sm" type="submit">🗑️</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="card card-body empty" style="padding:40px;">
+        <div class="empty-icon">🏗️</div>
+        <h3>Hələ heç bir səfər yaratmamısınız</h3>
+        <p>İlk səfərinizi yaradın və tələbələri dəvət edin!</p>
+        <a href="/trip/create" class="btn btn-grad" style="margin-top:16px;">➕ Yeni Səfər Yarat</a>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- JOINED -->
+    <div>
+      <div class="section-title">Qoşulduğum Səfərlər
+        <span class="badge badge-purple" style="margin-left:10px;font-size:14px;">{{ joined|length }}</span>
+      </div>
+      <p class="section-sub">Başqa tələbələrin yaratdığı, qoşulduğunuz səfərlər</p>
+      {% if joined %}
+      <div class="trips-grid">
+        {% for trip in joined %}
+        {% set emoji = city_emoji.get(trip.city,'📍') %}
+        <div class="trip-card">
+          <div class="trip-card-top" style="background:linear-gradient(135deg,rgba(168,85,247,.07),rgba(249,115,22,.07));">
+            {{ emoji }}
+            <div class="date-badge">{{ trip.date_from }}</div>
+          </div>
+          <div class="trip-card-body">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div class="trip-card-city">{{ trip.city }}</div>
+              <span class="badge badge-approved">Qoşulmuşsunuz</span>
+            </div>
+            <div class="trip-card-meta">
+              <div class="trip-meta-chip">📅 {{ trip.date_from }} → {{ trip.date_to }}</div>
+              <div class="trip-meta-chip">💰 {{ trip.cost }} AZN</div>
+              <div class="trip-meta-chip">👥 {{ trip.participants|length }}/{{ trip.max_people }}</div>
+            </div>
+            <div class="trip-card-desc">{{ trip.description }}</div>
+            <div style="font-size:12px;color:var(--text2);margin-top:8px;">
+              🎓 Təşkilatçı: {{ trip.organizer.first_name }} {{ trip.organizer.last_name }}
+            </div>
+          </div>
+          <div class="trip-card-footer">
+            <a href="/trip/{{ trip.id }}" class="btn btn-blue btn-sm">Detallar</a>
+            <form method="POST" action="/trip/{{ trip.id }}/leave">
+              <button class="btn btn-danger btn-sm" type="submit">Ayrıl</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="card card-body empty" style="padding:40px;">
+        <div class="empty-icon">🗺️</div>
+        <h3>Hələ heç bir səfərə qoşulmamısınız</h3>
+        <p>Aktiv səfərləri kəşf edin!</p>
+        <a href="/dashboard/explore" class="btn btn-grad" style="margin-top:16px;">🔍 Səfərləri Kəşf Et</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

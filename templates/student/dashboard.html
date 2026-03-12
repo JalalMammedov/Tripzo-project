@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% from 'student/_sidebar.html' import sidebar %}
+{% block title %}Dashboard — Tripzo{% endblock %}
+{% block body %}
+<div class="dash-layout">
+  {{ sidebar(user, active, unread) }}
+  <div class="main-content">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div>
+        <h1>Salam, {{ user.first_name }}! 👋</h1>
+        <p>Bu həftə hansı şəhəri kəşf edirsiniz?</p>
+      </div>
+      <a href="/trip/create" class="btn btn-grad">✈️ Yeni Səfər Yarat</a>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:linear-gradient(135deg,rgba(26,111,212,.12),rgba(46,138,245,.08));">🗺️</div>
+        <div class="stat-num grad-text">{{ trips|length }}</div>
+        <div class="stat-lbl">Aktiv Səfər</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:linear-gradient(135deg,rgba(124,58,237,.12),rgba(168,85,247,.08));">🎒</div>
+        <div class="stat-num" style="color:var(--purple);">{{ user.participations|length }}</div>
+        <div class="stat-lbl">Qoşulduğum Səfər</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:linear-gradient(135deg,rgba(249,115,22,.12),rgba(251,191,36,.08));">🏙️</div>
+        <div class="stat-num" style="color:var(--orange);">{{ user.trips_created|length }}</div>
+        <div class="stat-lbl">Yaratdığım Səfər</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(52,211,153,.08));">✅</div>
+        <div class="stat-num" style="color:#16a34a;">Aktiv</div>
+        <div class="stat-lbl">Hesab statusu</div>
+      </div>
+    </div>
+
+    <!-- WELCOME GRAD CARD -->
+    <div class="grad-card" style="margin-bottom:28px;">
+      <div style="position:relative;z-index:1;">
+        <div style="font-family:'Poppins',sans-serif;font-size:20px;font-weight:900;color:#fff;margin-bottom:8px;">
+          🌟 Azərbaycanı kəşf etməyə hazırsınız?
+        </div>
+        <p style="color:rgba(255,255,255,.85);font-size:14px;line-height:1.7;max-width:500px;">
+          {{ user.university }} tələbəsi olaraq ölkənin hər yerindən tələbələrlə birlikdə səyahət edə bilərsiniz. Mövcud səfərlərə qoşulun və ya özünüz yeni bir səfər təşkil edin.
+        </p>
+        <div style="display:flex;gap:12px;margin-top:18px;flex-wrap:wrap;">
+          <a href="/dashboard/explore" class="btn btn-white">🗺️ Səfərləri kəşf et</a>
+          <a href="/trip/create" class="btn" style="background:rgba(255,255,255,.2);color:#fff;border:1.5px solid rgba(255,255,255,.3);">➕ Yeni səfər yarat</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECENT TRIPS -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+      <div>
+        <div class="section-title">Son Əlavə Olunan Səfərlər</div>
+        <p style="font-size:13px;color:var(--text2);">Qoşulmaq üçün bir səfər seçin</p>
+      </div>
+      <a href="/dashboard/explore" class="btn btn-outline btn-sm">Hamısına bax →</a>
+    </div>
+    {% set my_trip_ids = user.participations | map(attribute='trip_id') | list %}
+    <div class="trips-grid">
+      {% for trip in trips[:6] %}
+      {% set emoji = city_emoji.get(trip.city, '📍') %}
+      {% set is_joined = trip.id in my_trip_ids %}
+      {% set is_org = trip.organizer_id == user.id %}
+      {% set is_full = trip.participants|length >= trip.max_people %}
+      <div class="trip-card">
+        <div class="trip-card-top" style="background:linear-gradient(135deg,rgba(26,111,212,.07),rgba(124,58,237,.07));">
+          {{ emoji }}
+          <div class="date-badge">{{ trip.date_from }}</div>
+        </div>
+        <div class="trip-card-body">
+          <div class="trip-card-city">{{ trip.city }}</div>
+          <div class="trip-card-meta">
+            <div class="trip-meta-chip">📅 {{ trip.date_from }}</div>
+            <div class="trip-meta-chip">💰 {{ trip.cost }} AZN</div>
+            <div class="trip-meta-chip">👥 {{ trip.participants|length }}/{{ trip.max_people }}</div>
+          </div>
+          <div class="trip-card-desc">{{ trip.description }}</div>
+        </div>
+        <div class="trip-card-footer">
+          <div class="avatars">
+            {% for p in trip.participants[:4] %}
+            <div class="av">{{ p.user.first_name[0] if p.user else '?' }}</div>
+            {% endfor %}
+            {% if trip.participants|length > 4 %}
+            <div class="av av-more">+{{ trip.participants|length - 4 }}</div>
+            {% endif %}
+          </div>
+          {% if is_org %}
+            <span class="badge badge-blue">Sizin səfər</span>
+          {% elif is_full %}
+            <span class="badge badge-full">Dolu</span>
+          {% elif is_joined %}
+            <form method="POST" action="/trip/{{ trip.id }}/leave" style="display:inline">
+              <button class="btn btn-danger btn-sm" type="submit">Ayrıl</button>
+            </form>
+          {% else %}
+            <a href="/trip/{{ trip.id }}" class="btn btn-blue btn-sm">Qoşul</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% if not trips %}
+    <div class="empty">
+      <div class="empty-icon">🗺️</div>
+      <h3>Hələ heç bir aktiv səfər yoxdur</h3>
+      <p>İlk səfəri siz yaradın!</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

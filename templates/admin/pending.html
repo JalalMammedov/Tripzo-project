@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% from 'admin/_sidebar.html' import admin_sidebar %}
+{% block title %}Gözləyən Müraciətlər — Tripzo Admin{% endblock %}
+{% block body %}
+<div class="dash-layout">
+  {{ admin_sidebar(user, active, pending_count) }}
+  <div class="main-content">
+    <div class="topbar">
+      <div>
+        <h1>Gözləyən Müraciətlər ⏳</h1>
+        <p>Tələbə qeydiyyat müraciətlərini yoxlayın</p>
+      </div>
+      <div class="badge badge-pending" style="font-size:16px;padding:10px 20px;">{{ students|length }} müraciət</div>
+    </div>
+
+    {% if students %}
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      {% for s in students %}
+      <div class="card">
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:start;">
+            <div class="avatar avatar-lg">{{ s.first_name[0] }}{{ s.last_name[0] }}</div>
+            <div>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                <div style="font-family:'Poppins',sans-serif;font-size:18px;font-weight:800;">{{ s.first_name }} {{ s.last_name }}</div>
+                <span class="badge badge-pending">⏳ Gözləyir</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:14px;">
+                {% for label, value, icon in [
+                  ('Email', s.email, '📧'),
+                  ('Telefon', s.phone, '📱'),
+                  ('Doğum tarixi', s.dob, '🎂'),
+                  ('Universitet', s.university, '🏛️'),
+                  ('Kurs', s.course, '📚'),
+                  ('Qeydiyyat tarixi', s.created_at.strftime('%d.%m.%Y'), '📅'),
+                ] %}
+                <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
+                  <div style="font-size:11px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;">{{ icon }} {{ label }}</div>
+                  <div style="font-size:13px;font-weight:600;margin-top:3px;word-break:break-all;">{{ value }}</div>
+                </div>
+                {% endfor %}
+              </div>
+              <!-- CARD FILE -->
+              <div style="background:linear-gradient(135deg,rgba(26,111,212,.06),rgba(124,58,237,.04));border:1.5px solid rgba(46,138,245,.2);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:12px;">
+                <span style="font-size:28px;">🪪</span>
+                <div>
+                  <div style="font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;">Tələbə Kartı</div>
+                  <div style="font-size:13px;font-weight:600;color:var(--blue);margin-top:2px;">{{ s.card_file or '—' }}</div>
+                </div>
+                <span style="margin-left:auto;font-size:12px;color:#16a34a;font-weight:700;">✅ Yüklənib</span>
+              </div>
+            </div>
+            <!-- ACTIONS -->
+            <div style="display:flex;flex-direction:column;gap:10px;min-width:130px;">
+              <form method="POST" action="/admin/approve/{{ s.id }}">
+                <button class="btn btn-success btn-full" type="submit" style="padding:11px;">✅ Təsdiqlə</button>
+              </form>
+              <form method="POST" action="/admin/reject/{{ s.id }}" onsubmit="return confirm('Bu müraciəti rədd etmək istəyirsiniz?')">
+                <button class="btn btn-danger btn-full" type="submit" style="padding:11px;">❌ Rədd et</button>
+              </form>
+              <a href="/admin/student/{{ s.id }}" class="btn btn-outline btn-full" style="padding:11px;">🔍 Ətraflı</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty" style="padding:80px 20px;">
+      <div class="empty-icon">🎉</div>
+      <h3>Gözləyən müraciət yoxdur</h3>
+      <p>Bütün müraciətlər cavablandırılıb!</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

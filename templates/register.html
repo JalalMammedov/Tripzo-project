@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% block title %}Qeydiyyat — Tripzo{% endblock %}
+{% block body %}
+<style>
+.reg-wrap{min-height:100vh;background:radial-gradient(ellipse 60% 40% at 20% 50%, rgba(46,138,245,.08), transparent),var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;}
+.reg-card{background:var(--white);border:1.5px solid var(--border);border-radius:24px;box-shadow:0 8px 48px rgba(26,111,212,.12);width:100%;max-width:640px;overflow:hidden;}
+.reg-card-top{background:var(--grad);padding:28px 32px;display:flex;align-items:center;gap:16px;}
+.reg-card-top h2{font-family:'Poppins',sans-serif;font-size:22px;font-weight:900;color:#fff;}
+.reg-card-top p{color:rgba(255,255,255,.8);font-size:13px;margin-top:4px;}
+.reg-card-body{padding:32px;}
+.step-indicator{display:flex;gap:0;margin-bottom:28px;}
+.step{flex:1;text-align:center;font-size:12px;font-weight:700;color:var(--text3);padding-bottom:10px;border-bottom:3px solid var(--border);transition:all .2s;}
+.step.done{color:var(--accent3);border-bottom-color:var(--accent3);}
+.step.active{color:var(--blue2);border-bottom-color:var(--blue2);}
+</style>
+<div class="reg-wrap">
+  <a href="/" style="display:flex;align-items:center;gap:8px;margin-bottom:24px;">
+    <img src="/static/img/logo.png" style="height:36px;">
+  </a>
+  <div class="reg-card">
+    <div class="reg-card-top">
+      <div>
+        <h2>🎓 Tələbə Qeydiyyatı</h2>
+        <p>Bütün sahələri doldurun — admin tərəfindən yoxlanılacaq</p>
+      </div>
+    </div>
+    <div class="reg-card-body">
+      <form method="POST" action="/register" enctype="multipart/form-data">
+        <div style="font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--text3);text-transform:uppercase;margin-bottom:14px;">Şəxsi Məlumatlar</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Ad *</label>
+            <input type="text" name="first_name" placeholder="Əli" required>
+          </div>
+          <div class="form-group">
+            <label>Soyad *</label>
+            <input type="text" name="last_name" placeholder="Məmmədov" required>
+          </div>
+          <div class="form-group">
+            <label>Email *</label>
+            <input type="email" name="email" placeholder="student@bdu.edu.az" required>
+          </div>
+          <div class="form-group">
+            <label>Telefon nömrəsi *</label>
+            <input type="tel" name="phone" placeholder="+994 50 123 45 67" required>
+          </div>
+          <div class="form-group">
+            <label>Doğum tarixi *</label>
+            <input type="date" name="dob" required>
+          </div>
+          <div class="form-group">
+            <label>Şifrə * (min. 6 simvol)</label>
+            <input type="password" name="password" placeholder="••••••" required minlength="6">
+          </div>
+        </div>
+
+        <div style="height:1px;background:var(--border);margin:20px 0;"></div>
+        <div style="font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--text3);text-transform:uppercase;margin-bottom:14px;">Təhsil Məlumatları</div>
+        <div class="form-row">
+          <div class="form-group form-full">
+            <label>Universitet *</label>
+            <select name="university" required>
+              <option value="">Universitet seçin</option>
+              <option>Bakı Dövlət Universiteti (BDU)</option>
+              <option>Azərbaycan Dövlət İqtisad Universiteti (UNEC)</option>
+              <option>Azərbaycan Texniki Universiteti (AzTU)</option>
+              <option>Azərbaycan Dillər Universiteti (ADU)</option>
+              <option>Azərbaycan Memarlıq və İnşaat Universiteti</option>
+              <option>Bakı Mühəndislik Universiteti (BMU)</option>
+              <option>Xəzər Universiteti</option>
+              <option>ADA Universiteti</option>
+              <option>Odlar Yurdu Universiteti</option>
+              <option>Sumqayıt Dövlət Universiteti</option>
+              <option>Gəncə Dövlət Universiteti</option>
+              <option>Naxçıvan Dövlət Universiteti</option>
+              <option>Digər</option>
+            </select>
+          </div>
+          <div class="form-group form-full">
+            <label>Kurs / İl *</label>
+            <select name="course" required>
+              <option value="">Kurs seçin</option>
+              <option>1-ci kurs (Bakalavr)</option>
+              <option>2-ci kurs (Bakalavr)</option>
+              <option>3-cü kurs (Bakalavr)</option>
+              <option>4-cü kurs (Bakalavr)</option>
+              <option>1-ci kurs (Magistr)</option>
+              <option>2-ci kurs (Magistr)</option>
+              <option>Doktorantura</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="height:1px;background:var(--border);margin:20px 0;"></div>
+        <div style="font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--text3);text-transform:uppercase;margin-bottom:14px;">Tələbə Kartı Yükləyin</div>
+        <div class="form-group">
+          <label>Tələbə Şəxsiyyət Kartı / Tələbə Bileti *</label>
+          <div class="upload-box" id="uploadBox">
+            <div class="upload-icon">🪪</div>
+            <p id="uploadLabel">Kartı yükləmək üçün kliklə və ya sürükle-burax</p>
+            <div class="hint">JPG, PNG və ya PDF · Maks. 10MB</div>
+            <input type="file" name="card_file" id="cardInput" accept="image/*,.pdf" required onchange="updateUpload(this)">
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-grad btn-full" style="margin-top:8px;padding:14px;">
+          ✅ Qeydiyyatı tamamla — Admin yoxlamasını gözlə
+        </button>
+      </form>
+      <div style="text-align:center;margin-top:18px;font-size:14px;color:var(--text2);">
+        Artıq hesabınız var? <a href="/login" style="color:var(--blue);font-weight:800;">Daxil olun</a>
+      </div>
+      <div style="margin-top:16px;background:rgba(249,115,22,.06);border:1.5px solid rgba(249,115,22,.2);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--text2);">
+        ⚠️ Qeydiyyatınız admin tərəfindən tələbə kartınız yoxlandıqdan sonra təsdiqlənəcək. Bu proses 24 saat çəkə bilər.
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function updateUpload(input){
+  const lbl=document.getElementById('uploadLabel');
+  if(input.files[0]){
+    lbl.textContent='✅ '+input.files[0].name;
+    lbl.style.color='var(--accent3)';
+    document.getElementById('uploadBox').style.borderColor='var(--accent3)';
+    document.getElementById('uploadBox').style.background='rgba(22,163,74,.04)';
+  }
+}
+</script>
+{% endblock %}

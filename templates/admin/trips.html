@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% from 'admin/_sidebar.html' import admin_sidebar %}
+{% block title %}Bütün Səfərlər — Tripzo Admin{% endblock %}
+{% block body %}
+<div class="dash-layout">
+  {{ admin_sidebar(user, active, pending_count) }}
+  <div class="main-content">
+    <div class="topbar">
+      <div><h1>Bütün Səfərlər 🗺️</h1><p>Platformadakı bütün aktiv səfərlər</p></div>
+      <div class="badge badge-blue" style="font-size:15px;padding:10px 20px;">{{ trips|length }} səfər</div>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Şəhər</th>
+              <th>Təşkilatçı</th>
+              <th>Tarix</th>
+              <th>İştirakçı</th>
+              <th>Xərc</th>
+              <th>Doluluk</th>
+              <th>Əməliyyat</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in trips %}
+            {% set emoji = city_emoji.get(t.city,'📍') %}
+            {% set pct = ((t.participants|length / t.max_people)*100)|int %}
+            <tr>
+              <td>
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <span style="font-size:28px;">{{ emoji }}</span>
+                  <div>
+                    <div style="font-weight:700;">{{ t.city }}</div>
+                    <div style="font-size:12px;color:var(--text2);max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ t.description[:50] }}...</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div style="font-weight:600;font-size:13px;">{{ t.organizer.first_name }} {{ t.organizer.last_name }}</div>
+                <div style="font-size:12px;color:var(--text2);">{{ t.organizer.university.split('(')[0].strip()[:20] }}</div>
+              </td>
+              <td style="font-size:13px;">
+                <div>{{ t.date_from }}</div>
+                <div style="color:var(--text2);">→ {{ t.date_to }}</div>
+              </td>
+              <td>
+                <div style="font-weight:700;font-size:14px;">{{ t.participants|length }}/{{ t.max_people }}</div>
+              </td>
+              <td>
+                <span class="badge badge-blue">{{ t.cost }} AZN</span>
+              </td>
+              <td style="min-width:120px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div class="progress" style="flex:1;"><div class="progress-bar" style="width:{{ pct }}%"></div></div>
+                  <span style="font-size:12px;color:var(--text2);">{{ pct }}%</span>
+                </div>
+                {% if t.participants|length >= t.max_people %}
+                <span class="badge badge-full" style="margin-top:4px;font-size:10px;">Dolu</span>
+                {% else %}
+                <span class="badge badge-open" style="margin-top:4px;font-size:10px;">Açıq</span>
+                {% endif %}
+              </td>
+              <td>
+                <form method="POST" action="/admin/trip/{{ t.id }}/delete" onsubmit="return confirm('Bu səfər silinsin?')">
+                  <button class="btn btn-danger btn-sm" type="submit">🗑️ Sil</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+            {% if not trips %}
+            <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text2);">Heç bir səfər yoxdur</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
